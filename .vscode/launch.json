@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Volunteer Shift Hub",
+      "request": "launch",
+      "mainClass": "edu.sst.volunteershifthub.VolunteerShiftHubApplication",
+      "projectName": "volunteer-shift-hub"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+# VS Code "REST Client" extension (humao.rest-client): click "Send Request" above each request.
+@baseUrl = http://localhost:8080
+
+### 1. Create profile
+# @name createProfile
+POST {{baseUrl}}/api/profiles
+Content-Type: application/json
+
+{
+  "organizationName": "River Cleanup Collective",
+  "contactEmail": "river-team@example.test",
+  "mission": "Organizes riverside cleanups",
+  "causes": ["environment"]
+}
+
+###
+@profileId = {{createProfile.response.body.id}}
+
+### 2. Create listing under that profile
+# @name createListing
+POST {{baseUrl}}/api/listings
+Content-Type: application/json
+
+{
+  "title": "Riverside sorting shift",
+  "description": "Saturday 09:00 at the east entrance",
+  "tags": ["cleanup"],
+  "ownerId": {{profileId}}
+}
+
+###
+@listingId = {{createListing.response.body.id}}
+
+### 3. Find by tag (mixed case works)
+GET {{baseUrl}}/api/profiles/search?tag=Environment
+
+###
+GET {{baseUrl}}/api/listings/search?tag=CLEANUP
+
+### 4. Retrieve the listing through its owner
+GET {{baseUrl}}/api/listings/by-owner/{{profileId}}
+
+### Lists and single reads
+GET {{baseUrl}}/api/profiles
+###
+GET {{baseUrl}}/api/profiles/{{profileId}}
+###
+GET {{baseUrl}}/api/listings
+###
+GET {{baseUrl}}/api/listings/{{listingId}}
+
+### PUT (full state)
+PUT {{baseUrl}}/api/profiles/{{profileId}}
+Content-Type: application/json
+
+{
+  "organizationName": "River Cleanup Collective",
+  "contactEmail": "river-team@example.test",
+  "mission": "Replaced mission",
+  "causes": ["environment", "community"]
+}
+
+### PATCH (only mission changes)
+PATCH {{baseUrl}}/api/profiles/{{profileId}}
+Content-Type: application/json
+
+{ "mission": "Patched mission" }
+
+### PATCH listing (only title changes)
+PATCH {{baseUrl}}/api/listings/{{listingId}}
+Content-Type: application/json
+
+{ "title": "Patched title" }
+
+### Errors: 400 invalid body
+POST {{baseUrl}}/api/profiles
+Content-Type: application/json
+
+{ "organizationName": "", "contactEmail": "bad", "mission": "", "causes": [] }
+
+### Errors: 404 missing record
+GET {{baseUrl}}/api/profiles/999999
+
+### Errors: 404 unknown owner
+GET {{baseUrl}}/api/listings/by-owner/999999
+
+### Errors: 409 duplicate email
+POST {{baseUrl}}/api/profiles
+Content-Type: application/json
+
+{
+  "organizationName": "Copy",
+  "contactEmail": "RIVER-TEAM@example.test",
+  "mission": "m",
+  "causes": ["x"]
+}
